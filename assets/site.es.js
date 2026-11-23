@@ -505,6 +505,7 @@ function movePill(){
   pill.style.left=a.offsetLeft+"px"; pill.style.width=a.offsetWidth+"px"; pill.classList.add("on");
 }
 addEventListener("resize",movePill);
+addEventListener("load",movePill); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(movePill);
 
 /* --- header shadow, floating buttons, mobile bar --- */
 const toTop=document.createElement("button"); toTop.className="totop"; toTop.type="button";

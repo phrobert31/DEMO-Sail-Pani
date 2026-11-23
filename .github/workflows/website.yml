@@ -28,7 +28,7 @@ jobs:
       - name: Collect public files
         run: |
           mkdir -p public
-          cp -r index.html 404.html .htaccess robots.txt sitemap.xml llms.txt og-image.jpg logo.png assets \
+          cp -r index.html 404.html .htaccess robots.txt sitemap.xml llms.txt og-image.jpg logo.png apple-touch-icon.png assets \
                 pulizia trasferimenti chi-siamo il-nostro-metodo contatti en fr de es public/
           [ -f CNAME ] && cp CNAME public/ || true
       - uses: actions/upload-artifact@v4

@@ -1261,3 +1261,14 @@ b,strong{font-weight:700}
 .vals .about-more{margin-top:22px}
 @media (max-width:900px){.method{grid-template-columns:1fr}.m-toc{position:static;grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.hero .trust{display:flex;gap:44px;justify-content:flex-start}}
+/* official logo (traced from the high-res file) */
+.lm-y{fill:#EEC865}.lm-b{fill:#7EB5CA}.lm-n{fill:#225068}.lm-c{fill:#E17662}.lm-d{fill:#16324A}
+.lw-n{fill:currentColor}.lw-c{fill:#E17662}
+.lg-mk,.lg-wd,.lg-full{display:block;flex:none;color:#225068}
+.brand .lg-mk{width:30px;height:50px}
+.brand .lg-wd{width:64px;height:45px}
+.hdr:not(.scrolled) .brand .lg-wd{color:#fff}
+.logo-full .lg-full{width:150px;height:94px;color:#fff}
+.fbrand .logo-full .lg-full{width:191px;height:120px}
+.phead-logo .lg-full{width:210px;height:132px}
+@media (max-width:760px){.brand .lg-mk{width:28px;height:46px}.brand .lg-wd{width:58px;height:41px}}
