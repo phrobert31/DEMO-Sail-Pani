@@ -77,7 +77,6 @@ try { terser = require("terser"); } catch (e) { console.warn("terser not install
 const write = (rel, data) => { const f = path.join(ROOT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); };
 const hash = (buf) => crypto.createHash("sha1").update(buf).digest("hex").slice(0, 8);
 const depthBase = (route) => "../".repeat(route.split("/").filter(Boolean).length);
-const rel = (fromRoute, toRoute) => depthBase(fromRoute) + toRoute || "./";
 
 (async () => {
   let html = fs.readFileSync(SRC, "utf8");
@@ -147,17 +146,19 @@ const rel = (fromRoute, toRoute) => depthBase(fromRoute) + toRoute || "./";
     await reader.goto("file://" + SRC + "?lang=" + L + "#home");
     await reader.waitForTimeout(300);
     dict[L] = await reader.evaluate(({ PAGES, DESC_KEY }) => {
-      const o = { t: {}, w: {}, c: {}, h: {}, ta: {}, wp: {}, lists: {}, title: {}, desc: {} };
+      const o = { t: {}, w: {}, c: {}, h: {}, ta: {}, wp: {}, wa: {}, tt: {}, lists: {}, title: {}, desc: {} };
       const take = (sel, key, fn) => document.querySelectorAll(`[${sel}]`).forEach((e) => { const k = e.getAttribute(sel); if (!(k in o[key])) o[key][k] = fn(e); });
-      take("data-t", "t", (e) => e.textContent);
+      take("data-t", "t", (e) => t(e.getAttribute("data-t"))); // eslint-disable-line no-undef -- from the text table, not the (possibly animating) DOM
       take("data-w", "w", (e) => e.textContent);
       take("data-c", "c", (e) => e.textContent);
       take("data-h", "h", (e) => e.getAttribute("href") || "");
       take("data-ta", "ta", (e) => e.getAttribute("aria-label") || e.getAttribute("alt") || "");
       take("data-wp", "wp", (e) => e.placeholder);
+      take("data-wa", "wa", (e) => e.getAttribute("aria-label") || "");
+      take("data-tt", "tt", (e) => e.title || "");
       lists(); woRender(); // eslint-disable-line no-undef
       ["home-c1", "home-c2", "home-why", "clean-groups", "meta-c1", "meta-c2", "clean-ports", "clean-steps", "deliv-steps",
-        "deliv-routes", "deliv-costs", "deliv-faq", "story-list", "vals-qs", "vals-tags", "method-body", "f-chips", "wo-ports", "pv-body"].forEach((id) => { const el = document.getElementById(id); if (el) o.lists[id] = el.innerHTML; });
+        "deliv-routes", "deliv-costs", "deliv-faq", "story-list", "vals-qs", "vals-tags", "method-body", "f-chips", "pv-body"].forEach((id) => { const el = document.getElementById(id); if (el) o.lists[id] = el.innerHTML; });
       for (const p of PAGES) { page = p; title(); o.title[p] = document.title; o.desc[p] = t(DESC_KEY[p]); } // eslint-disable-line no-undef
       return o;
     }, { PAGES, DESC_KEY });
@@ -184,6 +185,8 @@ const rel = (fromRoute, toRoute) => depthBase(fromRoute) + toRoute || "./";
       set("data-h", D.h, (e, v) => { e.setAttribute("href", v); });
       set("data-wp", D.wp, (e, v) => { e.setAttribute("placeholder", v); });
       set("data-ta", D.ta, (e, v) => { e.setAttribute(e.tagName === "IMG" ? "alt" : "aria-label", v); });
+      set("data-wa", D.wa, (e, v) => { e.setAttribute("aria-label", v); });
+      set("data-tt", D.tt, (e, v) => { e.setAttribute("title", v); });
       for (const [id, inner] of Object.entries(D.lists)) { const el = doc.getElementById(id); if (el) el.innerHTML = inner; }
       // only this page's section
       doc.querySelectorAll("section.page").forEach((s) => { if (s.dataset.p === P) s.removeAttribute("hidden"); else s.remove(); });
@@ -203,7 +206,7 @@ const rel = (fromRoute, toRoute) => depthBase(fromRoute) + toRoute || "./";
       // images visible without JavaScript
       const img = (sel, file) => { const e = doc.querySelector(sel); if (e) e.setAttribute("src", BASE + "assets/img/" + file); };
       img("#img-hero", "hero.webp"); img("#img-c1", "c1.webp"); img("#img-c2", "c2.webp"); img("#img-clean", "clean.webp");
-      img("#face", "face.webp"); img("#face-sm", "face.webp"); img("#face-ab", "face.webp"); img("#face-ct", "face.webp"); img("#face-hero", "face.webp"); img("#img-vid", "bow.webp"); img("#img-cleat", "cleat.webp");
+      img("#face", "face.webp"); img("#face-ab", "face.webp"); img("#face-ct", "face.webp"); img("#face-hero", "face.webp"); img("#img-vid", "bow.webp"); img("#img-cleat", "cleat.webp");
       // [small file, its width], [full file, its width], sizes
       const srcset = (sel, [sm, smW], [full, fullW], sizes) => { const e = doc.querySelector(sel); if (!e) return;
         e.setAttribute("srcset", `${BASE}assets/img/${sm} ${smW}w, ${BASE}assets/img/${full} ${fullW}w`); e.setAttribute("sizes", sizes); };
@@ -212,11 +215,10 @@ const rel = (fromRoute, toRoute) => depthBase(fromRoute) + toRoute || "./";
       srcset("#img-clean", ["clean-800.webp", 800], ["clean.webp", 1500], "(max-width: 880px) 100vw, 600px");
       srcset("#face", ["face-480.webp", 480], ["face.webp", 1080], "(max-width: 880px) 90vw, 420px");
       srcset("#face-ab", ["face-480.webp", 480], ["face.webp", 1080], "(max-width: 640px) 90vw, 360px");
-      srcset("#face-sm", ["face-480.webp", 480], ["face.webp", 1080], "96px");
       srcset("#face-hero", ["face-480.webp", 480], ["face.webp", 1080], "290px");
       srcset("#face-ct", ["face-480.webp", 480], ["face.webp", 1080], "110px");
       doc.querySelectorAll(".bg[data-bg]").forEach((b) => { b.style.backgroundImage = `url(${BASE}assets/img/${b.dataset.bg}.webp)`; });
-      doc.querySelectorAll("img").forEach((i) => { if (i.id !== "img-hero" && !i.closest(".hdr")) i.setAttribute("loading", "lazy"); });
+      doc.querySelectorAll("img").forEach((i) => { if (i.id !== "img-hero" && i.id !== "face-hero" && !i.closest(".hdr")) i.setAttribute("loading", "lazy"); });
       // head: title, description, canonical, hreflang, social, structured data
       const head = doc.head, url = SITE + route;
       doc.title = D.title[P];
