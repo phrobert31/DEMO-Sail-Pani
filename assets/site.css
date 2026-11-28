@@ -250,7 +250,7 @@ dialog p{margin-bottom:12px;font-size:.98rem}
 /* ============ REDESIGN ============ */
 h1,h2{text-wrap:balance}
 .hdr .bar{transition:height .3s var(--ease)}
-.hdr.scrolled .bar{height:58px}
+.hdr.scrolled .bar{height:70px}
 .hero{padding:74px 0 64px}
 .hero h1{max-width:11ch}
 .hero-photo figcaption{display:none}
@@ -1272,3 +1272,5 @@ b,strong{font-weight:700}
 .fbrand .logo-full .lg-full{width:191px;height:120px}
 .phead-logo .lg-full{width:210px;height:132px}
 @media (max-width:760px){.brand .lg-mk{width:28px;height:46px}.brand .lg-wd{width:58px;height:41px}}
+/* header: all colours fade together with the background (no white-on-white frames) */
+.hdr .brand .lg-wd,.hdr #nav a,.hdr .lang>button,.hdr .burger,.hdr .burger path{transition:color .35s,background-color .35s,border-color .35s,stroke .35s}

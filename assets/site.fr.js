@@ -514,7 +514,8 @@ const mbar=document.createElement("div"); mbar.className="mbar"; mbar.innerHTML=
 document.body.append(mbar);
 function onScroll(){
   const y=scrollY;
-  $h(".hdr").classList.toggle("scrolled",y>8);
+  const hd=$h(".hdr"), was=hd.classList.contains("scrolled");
+  if(!was && y>48) hd.classList.add("scrolled"); else if(was && y<12) hd.classList.remove("scrolled");
   toTop.classList.toggle("show",y>700);
   const showBar=y>420 && innerWidth<=760;
   mbar.classList.toggle("show",showBar); document.body.classList.toggle("mbar-on",showBar);
