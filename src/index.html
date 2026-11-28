@@ -1303,6 +1303,12 @@ b,strong{font-weight:700}
 /* small gold text needs more contrast than big headings */
 .sec-head::before,.m-toc i,.m-svc>li::before{color:var(--sun-t)}
 .band-ink .sec-head::before{color:var(--sun)}
+/* small phones: long labels in the form-type switch may wrap; long words on the method page may break */
+@media (max-width:560px){.wo-modeseg label{white-space:normal;text-align:center;line-height:1.2;padding:8px 8px;gap:6px}}
+@media (max-width:400px){.wo-modeseg{grid-template-columns:1fr}.wo-modeseg label{justify-content:flex-start}}
+.method>*{min-width:0}
+.m-sec p,.m-svc{overflow-wrap:break-word}
+@media (max-width:560px){.m-sec p,.m-svc{hyphens:auto}}
 </style>
 </head>
 <body>
