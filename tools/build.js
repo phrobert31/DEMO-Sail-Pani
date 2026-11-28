@@ -69,6 +69,11 @@ function keepLang(js, name, L) {
   return js.slice(0, start + 1) + mine[0] + js.slice(i);
 }
 
+/* Optional minifiers (npm install): smaller CSS/JS for visitors. The build still works without them. */
+let csso = null, terser = null;
+try { csso = require("csso"); } catch (e) { console.warn("csso not installed: CSS is not minified"); }
+try { terser = require("terser"); } catch (e) { console.warn("terser not installed: JS is not minified"); }
+
 const write = (rel, data) => { const f = path.join(ROOT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); };
 const hash = (buf) => crypto.createHash("sha1").update(buf).digest("hex").slice(0, 8);
 const depthBase = (route) => "../".repeat(route.split("/").filter(Boolean).length);
@@ -88,6 +93,7 @@ const rel = (fromRoute, toRoute) => depthBase(fromRoute) + toRoute || "./";
     write(`assets/fonts/${name}`, Buffer.from(b64, "base64"));
     return `@font-face{${pre}src:url(fonts/${name})${post}}`;
   });
+  if (csso) css = csso.minify(css, { restructure: false }).css; // safe mode: no rule reordering
   const cssV = hash(css); write("assets/site.css", css);
 
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
@@ -104,6 +110,7 @@ const rel = (fromRoute, toRoute) => depthBase(fromRoute) + toRoute || "./";
   for (const L of LANGS) {
     let out = js;
     for (const name of ["T", "TX", "WO"]) out = keepLang(out, name, L);
+    if (terser) out = (await terser.minify(out, { compress: { passes: 2 }, mangle: true, format: { comments: false } })).code;
     jsFor[L] = out; jsV[L] = hash(out);
     write(`assets/site.${L}.js`, out);
   }
